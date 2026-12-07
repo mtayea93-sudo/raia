@@ -5,7 +5,7 @@
    ============================================================ */
 'use strict';
 
-const APP_VERSION = 'raia-2026-11-16c';
+const APP_VERSION = 'raia-2026-12-07a';
 const OWNER_PHONE = '01060651837'; // رقم المالك — يقدر يسجل بأي دور وبأكتر من حساب
 const PHONE_RE = /^01[0-9]{9}$/;
 const EMAIL_SUF = '@raia.app';
@@ -1369,7 +1369,10 @@ function renderAdminHome() {
       <div class="stat"><b>${users.filter(u => u.role === 'doctor').length}</b><span>أطباء</span></div>
       <div class="stat"><b>${users.filter(u => u.role === 'nurse').length}</b><span>تمريض</span></div>
       <div class="stat"><b>${users.filter(u => u.role === 'lab').length}</b><span>معامل</span></div>
+      <div class="stat"><b>${(window.RAIA_VISITS||{}).total||0}</b><span>مرات فتح الموقع (الجهاز ده)</span></div>
+      <div class="stat"><b>${(window.RAIA_VISITS||{}).today||0}</b><span>زيارة النهاردة (الجهاز ده)</span></div>
     </div>
+    <p class="hint" style="margin-top:8px;font-size:.7rem">العدّاد محلي على مستوى الجهاز — كل جهاز بيعد زياراته لوحده.</p>
   </div>
   <div class="card">
     <h3>💳 صورة QR بتاعة إنستا باي</h3>
@@ -1546,6 +1549,8 @@ $('#me-chip').onclick = () => go('me');
 $$('#bottomnav button').forEach(b => b.onclick = () => go(b.dataset.nav));
 
 (function boot() {
+  /* عداد زيارات الموقع: بيعد كل مرة الصفحة تتفتح (محلي على الجهاز) */
+  window.RAIA_VISITS = (function(){try{var v=JSON.parse(localStorage.getItem('raia_visits')||'null')||{total:0,today:0,day:'',first:''};var d=new Date();var day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(v.day!==day){v.today=0;v.day=day}v.total=(v.total||0)+1;v.today=(v.today||0)+1;if(!v.first)v.first=d.toISOString();localStorage.setItem('raia_visits',JSON.stringify(v));return v}catch(e){return{total:0,today:0,first:''}}})();
   cloudInit();
   applyTheme();
   // 🧹 تنظيف محلي: حذف الحسابات القديمة (طبيب/تمريض/معمل/إدارة) — النظام الجديد مريض + «الطلبات» بس
